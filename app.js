@@ -753,7 +753,11 @@
     if (S.publication) return S.pnd && S.pnd.asesorId === id && S.pnd.datosAl === hoy ? S.pnd.items : [];
     const B = S.raw.pendBase, P = S.raw.pendientes;
     const L = B && B.datosAl === hoy && B.items.length && B.items[0].cat ? B : (P && P.datosAl === hoy ? P : null);
-    return L ? L.items.filter((it) => pndAsesorId(it.ase) === id) : [];
+    if (!L) return [];
+    let items = L.items;
+    // Lo que entró después de la lista de la mañana (p. ej. respuestas de una campaña enviada en el día) se suma a la lista del día
+    if (L === B && P && P.datosAl === hoy && P.generado > B.generado) { const ks = new Set(B.items.map(pndKey)); items = items.concat(P.items.filter((it) => !ks.has(pndKey(it)))); }
+    return items.filter((it) => pndAsesorId(it.ase) === id);
   }
   function trabajoDia(id) {
     if (!S.ds || !S.ds.funnel) return null;
